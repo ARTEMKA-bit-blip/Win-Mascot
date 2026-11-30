@@ -38,11 +38,9 @@ sudo pacman -S --needed base-devel git cmake ninja extra-cmake-modules pkgconf \
 
 ## Install and run
 
-Replace `YOUR_USERNAME` with the repository owner's GitHub username:
-
 ```sh
-git clone https://github.com/YOUR_USERNAME/win-mascot.git
-cd win-mascot
+git clone https://github.com/ARTEMKA-bit-blip/Win-Mascot.git
+cd Win-Mascot
 cmake --workflow --preset release
 cmake --install build
 ~/.local/bin/win-mascotctl enable
@@ -81,14 +79,20 @@ Prepare **47 PNG files**:
   wind-up `(0.26, 0.23)`, throw `(0.25, 0.27)`. Align the hand accordingly;
   the effect mirrors the character automatically for the opposite direction.
 
-Put them in `~/.local/share/win-mascot/my-character/`, then run from the checkout:
+Create the pack directory:
 
 ```sh
-python tools/validate_assets.py "$HOME/.local/share/win-mascot/my-character"
-~/.local/bin/win-mascotctl configure --sprites-dir "$HOME/.local/share/win-mascot/my-character"
+mkdir -p "$HOME/.local/share/win-mascot/sprites"
 ```
 
-The effect reloads its sprites; no recompilation or desktop restart is needed.
+Save your 47 PNGs there, then run from the repository folder:
+
+```sh
+python tools/validate_assets.py "$HOME/.local/share/win-mascot/sprites"
+~/.local/bin/win-mascotctl configure --sprites-dir "$HOME/.local/share/win-mascot/sprites"
+```
+
+If enabled, the effect reloads its sprites; no recompilation or desktop restart is needed.
 To return to the included pack:
 
 ```sh
@@ -120,8 +124,8 @@ then use this prompt:
 
 ```text
 Prepare a sprite pack for this Win Mascot repository.
-My artwork: /path/to/my/artwork
-Save the pack to: ~/.local/share/win-mascot/my-character/
+Use the artwork attached to this request. If none is attached, ask me for it.
+Save the pack to: ~/.local/share/win-mascot/sprites/
 
 Read README.md, src/winmascot.cpp and tools/validate_assets.py.
 Slice/adapt my artwork into exactly 47 transparent 640×640, 8-bit RGBA PNGs,
@@ -160,11 +164,15 @@ obtained separately. This project is not affiliated with Typh or KDE.
 
 ### Как установить
 
-Нужен сеанс **Wayland**. Установи зависимости командой `sudo pacman -S ...`
-из раздела **Requirements** выше. Затем скачай репозиторий, открой терминал
-в его папке и выполни:
+Нужен сеанс **Wayland**. Установи зависимости, скачай проект и собери его:
 
 ```sh
+sudo pacman -S --needed base-devel git cmake ninja extra-cmake-modules pkgconf \
+  plasma-workspace kwin qt6-base qt6-declarative qt6-tools \
+  kconfig kcoreaddons kwindowsystem kpackage python \
+  wayland libdrm libepoxy vulkan-headers vulkan-icd-loader libx11
+git clone https://github.com/ARTEMKA-bit-blip/Win-Mascot.git
+cd Win-Mascot
 cmake --workflow --preset release
 cmake --install build
 ~/.local/bin/win-mascotctl enable
@@ -186,10 +194,11 @@ cmake --install build
 023–034 бросок, 035–046 завершение**. Размер и положение персонажа на холсте
 должны совпадать между кадрами.
 
-Положи их в `~/.local/share/win-mascot/my-character/` и выполни:
+Создай папку командой `mkdir -p "$HOME/.local/share/win-mascot/sprites"`,
+положи туда свои 47 PNG и выполни:
 
 ```sh
-~/.local/bin/win-mascotctl configure --sprites-dir "$HOME/.local/share/win-mascot/my-character"
+~/.local/bin/win-mascotctl configure --sprites-dir "$HOME/.local/share/win-mascot/sprites"
 ~/.local/bin/win-mascotctl configure --duration 1500 --height 300
 ```
 
