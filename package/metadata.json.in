@@ -8,7 +8,8 @@
     "EnabledByDefault": false,
     "License": "MIT",
     "Version": "@PROJECT_VERSION@",
-    "Authors": [{"Name": "Win Mascot contributors"}]
+    "Website": "https://github.com/ARTEMKA-bit-blip/Win-Mascot",
+    "Authors": [{"Name": "ARTEMKA-bit-blip"}]
   },
   "X-Plasma-API": "declarativescript",
   "X-KDE-Ordering": 65
