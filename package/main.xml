@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="">
+    <entry name="Duration" type="Int"><default>1500</default><min>600</min><max>4000</max></entry>
+    <entry name="CharacterHeight" type="Int"><default>300</default><min>160</min><max>600</max></entry>
+    <entry name="CenterWindows" type="Bool"><default>true</default></entry>
+    <entry name="SpriteDirectory" type="String"><default></default></entry>
+  </group>
+</kcfg>

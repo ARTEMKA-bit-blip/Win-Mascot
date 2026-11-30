@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""Activate or configure the installed Win Mascot build in your Wayland session."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+import sys
+import time
+
+EFFECT_ID = "@WIN_MASCOT_EFFECT_ID@"
+KWIN_VERSION = "@KWin_VERSION@"
+INSTALL_DATA = Path("@CMAKE_INSTALL_FULL_DATADIR@")
+DBUS_INTERFACE = "org.kde.WinMascot"
+
+
+def run(*args):
+    result = subprocess.run(args, capture_output=True, text=True, timeout=12)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or result.stdout.strip() or f"{args[0]} failed")
+    return result.stdout.strip()
+
+
+def effect_call(method, *args):
+    return run("qdbus6", "org.kde.KWin", "/Effects", "org.kde.kwin.Effects." + method, *args)
+
+
+def loaded(effect=EFFECT_ID):
+    return effect_call("isEffectLoaded", effect) == "true"
+
+
+def enabled_setting(effect, value):
+    run("kwriteconfig6", "--file", "kwinrc", "--group", "Plugins", "--key", effect + "Enabled", value)
+
+
+def compatible():
+    if os.geteuid() == 0:
+        raise RuntimeError("Run session commands as your normal desktop user, not root")
+    if os.environ.get("XDG_SESSION_TYPE", "").lower() != "wayland":
+        raise RuntimeError("A KDE Plasma Wayland session is required; X11 is not supported")
+    version = run("kwin_wayland", "--version")
+    if not re.search(r"\b" + re.escape(KWIN_VERSION) + r"\b", version):
+        raise RuntimeError(f"Built for KWin {KWIN_VERSION}, found {version}. Rebuild before enabling")
+
+
+def builds():
+    roots = [Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))), INSTALL_DATA]
+    roots += [Path(p) for p in os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":") if p]
+    result = {}
+    for root in roots:
+        for metadata in (root / "kwin/effects").glob("win-mascot-*/metadata.json"):
+            try:
+                plugin = json.loads(metadata.read_text())["KPlugin"]
+                if plugin.get("Name") == "Win Mascot":
+                    result.setdefault(plugin["Id"], metadata.parent)
+            except (OSError, ValueError, KeyError):
+                continue
+    return result
+
+
+def wait_ready():
+    deadline = time.monotonic() + 8
+    while time.monotonic() < deadline:
+        status = run("qdbus6", "org.kde.KWin", "/WinMascot", DBUS_INTERFACE + ".status")
+        if "sprites=47;" in status:
+            return status
+        time.sleep(.15)
+    raise RuntimeError("The sprite pack did not become ready. Check its path, names, dimensions and the KWin journal")
+
+
+def enable():
+    compatible()
+    installed = builds()
+    if EFFECT_ID not in installed:
+        raise RuntimeError("This build is not installed; run cmake --install build first")
+    active = effect_call("loadedEffects").splitlines()
+    if any(item.startswith("mimi-launch") for item in active):
+        raise RuntimeError("An older Mimi effect is active. Disable it in Desktop Effects before enabling Win Mascot")
+    previous = [item for item in installed if item != EFFECT_ID and loaded(item)]
+    # Carry settings across hashed builds without touching unrelated effects.
+    for old in previous:
+        for key in ("Duration", "CharacterHeight", "CenterWindows", "SpriteDirectory"):
+            reading = subprocess.run(["kreadconfig6", "--file", "kwinrc", "--group", "Effect-" + old, "--key", key], capture_output=True, text=True, timeout=5)
+            if reading.returncode not in (0, 1):
+                raise RuntimeError(reading.stderr.strip() or "Failed to read previous settings")
+            value = reading.stdout.strip()
+            if value:
+                run("kwriteconfig6", "--file", "kwinrc", "--group", "Effect-" + EFFECT_ID, "--key", key, value)
+        effect_call("unloadEffect", old)
+        enabled_setting(old, "false")
+    try:
+        if not loaded() and effect_call("loadEffect", EFFECT_ID) != "true":
+            raise RuntimeError("KWin refused to load the effect")
+        status = wait_ready()
+        enabled_setting(EFFECT_ID, "true")
+        print(status)
+    except Exception:
+        effect_call("unloadEffect", EFFECT_ID)
+        enabled_setting(EFFECT_ID, "false")
+        for old in previous:
+            effect_call("loadEffect", old)
+            enabled_setting(old, "true")
+        raise
+
+
+def validate_pack(path):
+    expected = {f"frame_{n:03}.png" for n in range(47)}
+    if {p.name for p in path.glob("*.png")} != expected:
+        raise ValueError("Expected exactly frame_000.png through frame_046.png")
+    for name in sorted(expected):
+        with (path / name).open("rb") as handle:
+            header = handle.read(33)
+        if header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR" or struct.unpack(">IIBB", header[16:26]) != (640, 640, 8, 6):
+            raise ValueError(f"{name}: expected a 640x640 8-bit RGBA PNG")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    for command in ("enable", "disable", "preview", "status"):
+        sub.add_parser(command)
+    config = sub.add_parser("configure", help="Write per-effect settings; reload this effect if active")
+    config.add_argument("--duration", type=int, metavar="MS")
+    config.add_argument("--height", type=int, metavar="PX")
+    config.add_argument("--center-windows", action=argparse.BooleanOptionalAction, default=None)
+    sprites = config.add_mutually_exclusive_group()
+    sprites.add_argument("--sprites-dir", type=Path)
+    sprites.add_argument("--default-sprites", action="store_true")
+    args = parser.parse_args()
+    if args.command == "enable":
+        enable()
+    elif args.command == "disable":
+        for effect in set(builds()) | {EFFECT_ID}:
+            if loaded(effect):
+                effect_call("unloadEffect", effect)
+            enabled_setting(effect, "false")
+        print("Win Mascot disabled; application windows were not closed")
+    elif args.command == "status":
+        print(json.dumps({"effect_id": EFFECT_ID, "built_for_kwin": KWIN_VERSION, "loaded": loaded()}, indent=2))
+        if loaded():
+            print(run("qdbus6", "org.kde.KWin", "/WinMascot", DBUS_INTERFACE + ".status"))
+    elif args.command == "preview":
+        compatible()
+        if not loaded():
+            raise RuntimeError("Enable this build first")
+        wait_ready()
+        run("qdbus6", "org.kde.KWin", "/WinMascot", DBUS_INTERFACE + ".preview")
+    elif args.command == "configure":
+        values = {}
+        if args.duration is not None:
+            if not 600 <= args.duration <= 4000:
+                parser.error("--duration must be 600..4000 ms")
+            values["Duration"] = str(args.duration)
+        if args.height is not None:
+            if not 160 <= args.height <= 600:
+                parser.error("--height must be 160..600 px")
+            values["CharacterHeight"] = str(args.height)
+        if args.center_windows is not None:
+            values["CenterWindows"] = str(args.center_windows).lower()
+        if args.sprites_dir is not None:
+            path = args.sprites_dir.expanduser().resolve()
+            validate_pack(path)
+            values["SpriteDirectory"] = str(path)
+        elif args.default_sprites:
+            values["SpriteDirectory"] = ""
+        if not values:
+            parser.error("configure needs at least one setting")
+        compatible()
+        for key, value in values.items():
+            run("kwriteconfig6", "--file", "kwinrc", "--group", "Effect-" + EFFECT_ID, "--key", key, value)
+        if loaded():
+            effect_call("unloadEffect", EFFECT_ID)
+            if effect_call("loadEffect", EFFECT_ID) != "true":
+                raise RuntimeError("Reload failed; check the sprite pack and KWin journal")
+            print(wait_ready())
+        else:
+            print("Settings saved; enable Win Mascot to use them")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
+        print(f"win-mascotctl: {error}", file=sys.stderr)
+        sys.exit(1)

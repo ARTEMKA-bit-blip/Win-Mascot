@@ -1,0 +1,15 @@
+{
+  "KPackageStructure": "KWin/Effect",
+  "KPlugin": {
+    "Id": "@WIN_MASCOT_EFFECT_ID@",
+    "Name": "Win Mascot",
+    "Description": "A native animated character that catches an app icon and unfolds its new window",
+    "Category": "Appearance",
+    "EnabledByDefault": false,
+    "License": "MIT",
+    "Version": "@PROJECT_VERSION@",
+    "Authors": [{"Name": "Win Mascot contributors"}]
+  },
+  "X-Plasma-API": "declarativescript",
+  "X-KDE-Ordering": 65
+}

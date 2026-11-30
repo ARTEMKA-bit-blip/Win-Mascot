@@ -1,0 +1,22 @@
+import QtQuick
+import org.kde.kwin as KWin
+import "@WIN_MASCOT_NATIVE_MODULE@" as Native
+
+KWin.SceneEffect {
+    id: effect
+    Native.MascotController {
+        id: controller
+        ownerEffect: effect
+        assetDirectory: Qt.resolvedUrl("assets/default/")
+        spriteDirectory: effect.configuration.SpriteDirectory || ""
+        durationMs: effect.configuration.Duration || 1500
+        characterHeight: effect.configuration.CharacterHeight || 300
+        centerWindows: effect.configuration.CenterWindows !== false
+    }
+    KWin.ShortcutHandler {
+        name: "WinMascotPreview"
+        text: "Win Mascot: preview window launch"
+        sequence: "Meta+Shift+M"
+        onActivated: controller.preview()
+    }
+}
