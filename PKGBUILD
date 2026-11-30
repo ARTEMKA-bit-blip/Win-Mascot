@@ -1,11 +1,11 @@
-# Maintainer: Win Mascot contributors
-# Local-checkout recipe. Set your repository URL before publishing.
+# Maintainer: ARTEMKA-bit-blip
+# Local-checkout recipe for https://github.com/ARTEMKA-bit-blip/Win-Mascot
 pkgname=win-mascot
 pkgver=0.2.0
 pkgrel=1
 pkgdesc='Native C++ window-opening mascot for KDE Plasma Wayland'
 arch=('x86_64')
-url='https://github.com/YOUR_USERNAME/win-mascot'
+url='https://github.com/ARTEMKA-bit-blip/Win-Mascot'
 license=('MIT' 'CC0-1.0')
 depends=('kwin' 'qt6-base>=6.11' 'qt6-declarative>=6.11' 'kconfig' 'kcoreaddons' 'kwindowsystem' 'qt6-tools' 'kpackage' 'python')
 makedepends=('cmake>=3.27' 'ninja' 'extra-cmake-modules' 'vulkan-headers' 'pkgconf')
@@ -92,13 +92,13 @@ _local_sha256sums=(
     '9ae0a73a254b73d3da73e76adb3c21ca622f76931b94e53d800b182cfee9c7fd'
     '7b912c9e4b0b3d0113ea72f6af22d749aa91e885e089e609b5fe5109a87ed3dd'
     '3746d4a916e97c7e960d4859addcfed083acdf27bd9ee6ca2a2bbcc178cb8bcc'
-    '9e0b77f39ab5f5af541784eeb1697e845927c7b2cd14eb0b3807590cb87fbc7d'
+    '5ae9a0c6d0f61bea9dc36d752e0f45fec5403c7f3226850dc6f97998cb9e226f'
     'd17885704add5337198a71875a4581ef53bed47f3ccc6b249315333b273aeefc'
     'fa697ad3830f886d5816a62805aa15ab8a2f51ae4a185751254ff05f1514be50'
     '6ec13efccc1f3bc50c57a6bf325f01a6446b8b8040639b8a076422602f0f86c4'
     '20c18ac687029417ee78cb06babadfbbd23c8e655b40579e3efac3061515c93c'
     '7b7ae6fc14f8fd032b62464e0972910b9dbf72542ce1d37c3103e38c33cda9c4'
-    'd0fff3f55393b480c9881c962ca57029b75d3714b470f329414e734721c2b16e'
+    '8f336f473c0c56b938c969db8f58e4d3da1a1686a4742a2e2292bce8a8eb0463'
     '89e0e164e9682d26c46891db61db106ca6b2b6967fd04cf681f2af0856f370bd'
     'ff90f59648a7411b094dc7ec6314a611afe0bd35316ee678de5985fb986713fa'
     '3c3f33a3b96968469ac141c11919ad728b10aada18abce5644e703f004683081'
