@@ -1,10 +1,14 @@
 ![Demo](assets/preview/demo.gif)
 
-# Win Mascot
+# Win Mascot - Anime Desktop Mascot & Window Opening Animation
 
-A C++ window-opening effect for **KDE Plasma on Wayland**, made on
-**Arch Linux / CachyOS**. Your mascot catches an app icon and throws it into
-the opening window.
+Win Mascot is an open-source anime desktop mascot and application launch animation effect for KDE Plasma 6 on Wayland, written in native C++ for the KWin compositor.
+
+When you open an application, your character catches its icon and throws it into the newly opening window, bringing your Linux desktop to life.
+
+Unlike traditional desktop companions such as Shimeji or Desktop Mate, Win Mascot integrates directly into window-opening animations without external overlays or modified shortcuts.
+
+Supports customizable character sprites. Developed on Arch Linux / CachyOS.
 
 [Русская версия ↓](#русская-версия)
 
